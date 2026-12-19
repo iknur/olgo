@@ -89,7 +89,7 @@ function renderGames(){
   const d=document.createElement("div");d.className="era";d.textContent=g.desc+" · "+g.age;el.appendChild(d);
   if(!g.soon){
    const b=document.createElement("button");b.className="opt";b.style.marginTop="10px";b.textContent="Играть";
-   b.onclick=()=>g.id==="memory"?playMemory():playGuess();el.appendChild(b);
+   b.onclick=()=>({memory:playMemory,team:playTeam,timeline:playTimeline}[g.id]||playGuess)();el.appendChild(b);
   }else{
    const s=document.createElement("details");
    s.innerHTML="<summary>Скоро</summary><div class='body'><p>В разработке.</p></div>";
@@ -164,6 +164,83 @@ function playMemory(){
   box.appendChild(grid);
   const again=document.createElement("button");again.className="opt";again.textContent="Ещё раз";again.onclick=start;
   box.appendChild(again);
+ }
+ start();
+}
+
+function playTeam(){
+ const box=$("#test");
+ const MISSIONS=[
+  {need:["courage","strength"],t:"Нужна армия для битвы"},
+  {need:["business","generosity"],t:"Нужен купец для торга"},
+  {need:["scholarship","memory"],t:"Нужен учёный для толкования"},
+  {need:["patience","zuhd"],t:"Нужен наставник для терпения"}
+ ];
+ function start(){
+  const m=MISSIONS[Math.floor(Math.random()*MISSIONS.length)];
+  let picked=[],round=1;
+  const need=m.need.filter(t=>new Set(MODELS.flatMap(x=>x.traits)).has(t));
+  const pool=[...MODELS].sort(()=>Math.random()-.5);
+  function draw(){
+   box.innerHTML="";
+   const h=document.createElement("h2");h.textContent="Собери армию";box.appendChild(h);
+   const p=document.createElement("div");p.className="progress";
+   p.textContent=m.t+" · "+round+"/5";box.appendChild(p);
+   const tr=document.createElement("div");tr.className="traits";
+   for(const t of need)tr.appendChild(chip(TR[t],false,()=>{}));
+   box.appendChild(tr);
+   const sc=document.createElement("p");sc.style.margin="8px 0";
+   sc.textContent="Подходит: "+picked.length+" / 5";box.appendChild(sc);
+   const o=pool.shift();
+   if(!o){
+    const d=document.createElement("details");
+    d.innerHTML="<summary>Итог</summary><div class='body'><p>Собрано: "+
+      picked.map(x=>x.name).join(", ")+"</p></div>";
+    box.appendChild(d);
+    const b=document.createElement("button");b.className="opt";b.textContent="Ещё раз";b.onclick=start;
+    box.appendChild(b);return;
+   }
+   const yes=need.filter(t=>o.traits.includes(t)).length>0;
+   const b=document.createElement("button");b.className="opt";b.textContent=o.name;
+   b.onclick=()=>{if(yes)picked.push(o);round++;draw()};
+   box.appendChild(b);
+   const n=document.createElement("button");n.className="opt";n.textContent="Пропустить";
+   n.onclick=()=>{round++;draw()};
+   box.appendChild(n);
+  }
+  draw();
+ }
+ start();
+}
+
+function playTimeline(){
+ const box=$("#test");
+ function start(){
+  const items=[...EVENTS].sort(()=>Math.random()-.5);
+  let pos=0;
+  function draw(){
+   box.innerHTML="";
+   const h=document.createElement("h2");h.textContent="Лента времени";box.appendChild(h);
+   const p=document.createElement("div");p.className="progress";
+   p.textContent="Вставь: "+items[pos].t+" ("+items[pos].y+")";box.appendChild(p);
+   const list=document.createElement("div");list.className="mgrid";
+   EVENTS.forEach(function(ev,i){
+    const b=document.createElement("button");b.className="mcard";b.textContent=ev.t;
+    b.onclick=function(){
+     if(i===pos){
+      b.classList.add("hit");
+      if(++pos>=EVENTS.length){
+       setTimeout(function(){p.textContent="Готово!"},300);
+       const again=document.createElement("button");again.className="opt";again.textContent="Ещё раз";again.onclick=start;
+       box.appendChild(again);
+      }else draw();
+     }else b.classList.add("flip");
+    };
+    list.appendChild(b);
+   });
+   box.appendChild(list);
+  }
+  draw();
  }
  start();
 }
