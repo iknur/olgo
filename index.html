@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ölgö</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#fafaf7">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Ölgö</h1>
+  <button id="installBtn" hidden>Установить</button>
+</header>
+<main>
+  <section id="models" class="tab active"></section>
+  <section id="test" class="tab"></section>
+  <section id="games" class="tab"></section>
+  <section id="profile" class="tab"></section>
+</main>
+<nav>
+  <button data-tab="models" class="active">Модели</button>
+  <button data-tab="test">Тест</button>
+  <button data-tab="games">Игры</button>
+  <button data-tab="profile">Профиль</button>
+</nav>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
